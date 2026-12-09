@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8fc">
+  <title>나의 비서</title>
+  <link rel="stylesheet" href="web/style.css">
+  <script src="web/cloudkit.js" defer></script>
+  <script src="web/app.js" defer></script>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>나의 비서</span>
+      </div>
+      <nav aria-label="비서 선택">
+        <p class="nav-label">비서</p>
+        <button class="assistant" type="button" data-mode="life" aria-pressed="true">
+          <img src="essets/usagi/usagi.png" alt="">
+          <span><strong>프라이빗</strong><small>생활 비서</small></span>
+        </button>
+        <button class="assistant" type="button" data-mode="business" aria-pressed="false">
+          <img src="essets/rakko/rakko.png" alt="">
+          <span><strong>퍼스널 비지니스</strong><small>사업 비서</small></span>
+        </button>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div>
+          <p id="role">생활 비서</p>
+          <h1 id="assistant-name">우사기</h1>
+        </div>
+        <img id="portrait" src="essets/usagi/usagi.png" alt="">
+      </header>
+
+      <section aria-labelledby="settings-title" class="settings">
+        <h2 id="settings-title">비서 설정</h2>
+        <form>
+          <label for="name">이름</label>
+          <input id="name" name="name" maxlength="40" required>
+          <label for="tone">말투</label>
+          <textarea id="tone" name="tone" rows="5" maxlength="200" required></textarea>
+          <div class="form-footer">
+            <button type="submit">설정 저장</button>
+            <p id="status" role="status"></p>
+          </div>
+        </form>
+      </section>
+      <section aria-labelledby="cloud-title" class="settings">
+        <h2 id="cloud-title">iCloud 동기화</h2>
+        <p id="cloud-status" role="status">iCloud 연결을 준비하는 중입니다.</p>
+        <div id="apple-sign-in-button"></div>
+        <div id="apple-sign-out-button"></div>
+        <div class="form-footer" id="cloud-actions" hidden>
+          <button type="button" id="cloud-save">저장한 설정 올리기</button>
+          <button type="button" id="cloud-load">iCloud 설정 불러오기</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
