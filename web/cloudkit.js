@@ -1,6 +1,6 @@
 const cloudKitConfig = {
-  containerIdentifier: "",
-  apiToken: "",
+  containerIdentifier: "iCloud.com.clairepark96.seretary",
+  apiToken: "a9f2249172c2a8fdd357a65f18434e3feaf81ec938f5d1b3cfda55f71d376673",
   environment: "development",
 };
 
