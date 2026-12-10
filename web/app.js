@@ -77,6 +77,7 @@ function renderAssistant() {
   document.querySelector("#portrait").src = assistant.portrait;
   nameInput.value = drafts[activeMode].name;
   toneInput.value = drafts[activeMode].tone;
+  updateRegistration(form);
   status.textContent = "";
   for (const button of modeButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.mode === activeMode));

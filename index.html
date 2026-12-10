@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8fc">
   <title>나의 비서</title>
-  <link rel="stylesheet" href="web/style.css?v=9">
+  <link rel="stylesheet" href="web/style.css?v=10">
+  <script src="web/registration.js?v=1" defer></script>
   <script src="web/cloudkit.js?v=4" defer></script>
-  <script src="web/today.js?v=5" defer></script>
+  <script src="web/today.js?v=6" defer></script>
   <script src="web/calendar.js?v=3" defer></script>
-  <script src="web/health.js?v=3" defer></script>
-  <script src="web/budget.js?v=1" defer></script>
-  <script src="web/business.js?v=1" defer></script>
-  <script src="web/app.js?v=7" defer></script>
+  <script src="web/health.js?v=4" defer></script>
+  <script src="web/budget.js?v=2" defer></script>
+  <script src="web/business.js?v=2" defer></script>
+  <script src="web/app.js?v=8" defer></script>
 </head>
 <body>
   <div class="workspace">
@@ -55,7 +56,7 @@
           <label for="task-title">할 일</label>
           <div class="today-entry">
             <input id="task-title" maxlength="120" required>
-            <button type="submit" class="primary-button">추가</button>
+            <button type="submit" disabled class="primary-button">추가</button>
           </div>
         </form>
         <ul id="today-list" class="today-list"></ul>
@@ -127,7 +128,7 @@
                 <label><input type="checkbox" name="times" value="evening">저녁</label>
               </div>
             </fieldset>
-            <div class="form-footer"><button type="submit">목록에 저장</button></div>
+            <div class="form-footer"><button type="submit" disabled>목록에 저장</button></div>
           </form>
           <p id="supplement-plan-status" role="status"></p>
         </details>
@@ -145,7 +146,7 @@
             <p id="supplement-empty">복용 중인 영양제를 먼저 등록해 주세요.</p>
             <div id="supplement-checklist"></div>
           </section>
-          <div class="form-footer"><button type="submit">건강 기록 저장</button></div>
+          <div class="form-footer"><button type="submit" disabled>건강 기록 저장</button></div>
         </form>
         <p id="health-status" role="status">iCloud에 로그인하면 건강 기록을 저장할 수 있습니다.</p>
       </section>
@@ -177,7 +178,7 @@
               <label for="budget-limit-total">월 전체 예산(원)</label>
               <input id="budget-limit-total" type="number" inputmode="numeric" min="0" max="999999999999" step="1">
               <div class="budget-fields" id="budget-category-limits"></div>
-              <div class="form-footer"><button type="submit">예산 저장</button></div>
+              <div class="form-footer"><button type="submit" disabled>예산 저장</button></div>
             </form>
           </details>
           <section class="budget-section" aria-labelledby="expense-title">
@@ -189,7 +190,7 @@
                 <div><label for="expense-amount">금액(원)</label><input id="expense-amount" type="number" inputmode="numeric" min="1" max="999999999999" step="1" required></div>
                 <div><label for="expense-note">메모(선택)</label><input id="expense-note" maxlength="120"></div>
               </div>
-              <div class="form-footer"><button type="submit">지출 추가</button></div>
+              <div class="form-footer"><button type="submit" disabled>지출 추가</button></div>
             </form>
             <p id="expense-empty">선택한 월에 기록된 지출이 없습니다.</p>
             <ul id="expense-list" class="today-list"></ul>
@@ -216,7 +217,7 @@
             <input id="project-next-action" maxlength="160" required>
             <label for="project-output">단계별 결과물</label>
             <textarea id="project-output" rows="3" maxlength="3000"></textarea>
-            <div class="form-footer"><button type="submit">프로젝트 저장</button></div>
+            <div class="form-footer"><button type="submit" disabled>프로젝트 저장</button></div>
           </form>
           <section class="budget-section" aria-labelledby="project-decisions-title">
             <h3 id="project-decisions-title">최근 결정과 근거</h3>
@@ -225,7 +226,7 @@
               <input id="project-decision" maxlength="160" required>
               <label for="project-decision-reason">근거</label>
               <textarea id="project-decision-reason" rows="2" maxlength="500" required></textarea>
-              <div class="form-footer"><button type="submit">결정 저장</button></div>
+              <div class="form-footer"><button type="submit" disabled>결정 저장</button></div>
             </form>
             <ul id="project-decisions" class="today-list"></ul>
           </section>
@@ -235,7 +236,7 @@
               <label for="project-task">작업 제목</label>
               <div class="today-entry">
                 <input id="project-task" maxlength="120" required>
-                <button type="submit" class="primary-button">추가</button>
+                <button type="submit" disabled class="primary-button">추가</button>
               </div>
             </form>
             <ul id="project-tasks" class="today-list"></ul>
@@ -251,7 +252,7 @@
           <label for="tone">말투</label>
           <textarea id="tone" name="tone" rows="5" maxlength="200" required></textarea>
           <div class="form-footer">
-            <button type="submit">설정 저장</button>
+            <button type="submit" disabled>설정 저장</button>
             <p id="status" role="status"></p>
           </div>
         </form>

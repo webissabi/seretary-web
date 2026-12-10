@@ -4,7 +4,6 @@ const healthRefresh = document.querySelector("#health-refresh");
 const healthForm = document.querySelector("#health-form");
 const healthStatus = document.querySelector("#health-status");
 const healthCycle = healthForm.elements.namedItem("cycle");
-const healthSave = healthForm.querySelector("button");
 const cycleValues = ["unrecorded", "start", "ongoing", "end", "none"];
 const supplementTimes = { morning: "아침", lunch: "점심", evening: "저녁" };
 const supplementPlanName = "health-supplement-plan";
@@ -18,6 +17,13 @@ const supplementEmpty = document.querySelector("#supplement-empty");
 const supplementPlanStatus = document.querySelector("#supplement-plan-status");
 const emptyHealthEntry = { cycle: "unrecorded", supplementDoses: [] };
 let healthSession;
+
+setRegistrationRule(supplementForm, () => supplementTimeInputs.some((input) => input.checked));
+setRegistrationRule(healthForm, () => {
+  const session = healthSession;
+  return Boolean(session?.loaded && (healthCycle.value !== "unrecorded" || session.doses.length
+    || session.entry.cycle !== "unrecorded" || session.entry.supplementDoses.length));
+});
 
 function renderSupplements() {
   const session = healthSession;
@@ -79,10 +85,12 @@ function updateHealthControls() {
   healthForm.hidden = !session?.loaded;
   supplementPlan.hidden = !session?.loaded;
   const disabled = !session?.loaded || session.saving;
-  healthCycle.disabled = healthSave.disabled = disabled;
-  for (const control of health.querySelectorAll("#supplement-plan input, #supplement-plan button, #supplement-checklist input")) {
+  healthCycle.disabled = disabled;
+  for (const control of health.querySelectorAll('#supplement-plan input, #supplement-plan button:not([type="submit"]), #supplement-checklist input')) {
     control.disabled = disabled;
   }
+  lockRegistration(healthForm, disabled);
+  lockRegistration(supplementForm, disabled);
 }
 
 function setHealthVisible(visible) {
@@ -250,7 +258,7 @@ healthForm.addEventListener("submit", async (event) => {
   const session = healthSession;
   if (!session?.loaded || session.saving) return;
   const cycle = healthCycle.value;
-  if (!session.record && cycle === "unrecorded" && !session.doses.length) {
+  if (!canRegister(healthForm)) {
     healthStatus.textContent = "생리 주기 또는 영양제 복용을 기록해 주세요.";
     return;
   }

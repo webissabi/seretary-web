@@ -2,7 +2,6 @@ const today = document.querySelector("#today");
 const todayDate = document.querySelector("#today-date");
 const todayForm = document.querySelector("#today-form");
 const taskTitle = document.querySelector("#task-title");
-const addTaskButton = todayForm.querySelector("button");
 const todayList = document.querySelector("#today-list");
 const todayRefresh = document.querySelector("#today-refresh");
 const todayStatus = document.querySelector("#today-status");
@@ -52,7 +51,7 @@ function renderToday() {
   todayForm.hidden = !session?.days;
   todayRefresh.hidden = !session;
   todayRefresh.disabled = session?.busy ?? false;
-  addTaskButton.disabled = !session?.days || session.busy;
+  lockRegistration(todayForm, !session?.days || session.busy);
   todayList.replaceChildren();
   tomorrowList.replaceChildren();
   tomorrowPreview.hidden = !session?.days;
@@ -325,6 +324,7 @@ todayForm.addEventListener("submit", async (event) => {
   const items = [...session.days.current.items, item];
   if (await saveTaskDays(session, { current: items }, "iCloud에 저장했습니다.") && taskTitle.value.trim() === title) {
     taskTitle.value = "";
+    updateRegistration(todayForm);
     if (!today.hidden) taskTitle.focus();
   }
 });

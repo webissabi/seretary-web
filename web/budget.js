@@ -40,6 +40,12 @@ for (const [id, name] of Object.entries(budgetCategories)) {
   budgetCategoryInputs.set(id, input);
 }
 
+setRegistrationRule(budgetLimitsForm, () => {
+  const limits = budgetSession?.data?.limits;
+  return budgetTotalInput.value !== "" || [...budgetCategoryInputs.values()].some((input) => input.value !== "")
+    || Boolean(limits && (limits.total !== null || Object.keys(limits.categories).length));
+});
+
 function money(value) {
   return value == null ? "미설정" : wonFormatter.format(value) + "원";
 }
@@ -76,9 +82,12 @@ function updateBudgetControls() {
   budgetRefresh.hidden = !session;
   budgetRefresh.disabled = !session || session.saving || session.loading;
   budgetContent.hidden = !session?.data;
-  for (const control of budgetContent.querySelectorAll("input, select, button")) {
-    control.disabled = !session?.data || session.saving;
+  const disabled = !session?.data || session.saving;
+  for (const control of budgetContent.querySelectorAll('input, select, button:not([type="submit"])')) {
+    control.disabled = disabled;
   }
+  lockRegistration(budgetLimitsForm, disabled);
+  lockRegistration(expenseForm, disabled);
 }
 
 function setBudgetVisible(visible) {
@@ -271,6 +280,7 @@ expenseForm.addEventListener("submit", async (event) => {
   if (await saveBudget(session, { ...session.data, expenses: [...session.data.expenses, expense] }, "지출을 추가했습니다.")) {
     expenseAmount.value = "";
     expenseNote.value = "";
+    updateRegistration(expenseForm);
     if (!budget.hidden) expenseAmount.focus();
   }
 });

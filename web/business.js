@@ -16,6 +16,7 @@ const projectDecisions = document.querySelector("#project-decisions");
 const projectTaskForm = document.querySelector("#project-task-form");
 const projectTask = document.querySelector("#project-task");
 const projectTasks = document.querySelector("#project-tasks");
+const projectForms = [projectForm, projectDecisionForm, projectTaskForm];
 const projectRecordName = "business-seretary";
 const projectStages = {
   problem: ["문제 정의", "대상 사용자, 해결할 문제, 성공 기준"],
@@ -41,9 +42,11 @@ function updateProjectControls() {
   projectContent.hidden = !session?.data;
   projectRefresh.hidden = !session;
   projectRefresh.disabled = !session || session.busy;
-  for (const control of projectContent.querySelectorAll("input, textarea, select, button")) {
-    control.disabled = !session?.data || session.busy;
+  const disabled = !session?.data || session.busy;
+  for (const control of projectContent.querySelectorAll('input, textarea, select, button:not([type="submit"])')) {
+    control.disabled = disabled;
   }
+  for (const form of projectForms) lockRegistration(form, disabled);
 }
 
 function setProjectVisible(visible) {
@@ -136,6 +139,7 @@ function showProjectStage(session) {
   projectOutput.placeholder = projectStages[projectStage.value][1];
   projectReasonRow.hidden = projectStage.value === session.data.stage;
   projectStageReason.required = !projectReasonRow.hidden;
+  updateRegistration(projectForm);
 }
 
 function showProjectForm(session) {
