@@ -9,7 +9,7 @@
   <script src="web/cloudkit.js?v=4" defer></script>
   <script src="web/today.js?v=4" defer></script>
   <script src="web/calendar.js?v=3" defer></script>
-  <script src="web/health.js?v=1" defer></script>
+  <script src="web/health.js?v=2" defer></script>
   <script src="web/app.js?v=5" defer></script>
 </head>
 <body>
@@ -112,16 +112,22 @@
           <button type="button" id="health-refresh" class="secondary-button" hidden>기록 새로고침</button>
         </div>
         <form id="health-form" hidden>
-          <label for="health-symptoms">증상</label>
-          <textarea id="health-symptoms" name="symptoms" rows="2" maxlength="1000"></textarea>
-          <label for="health-medication">복약 여부</label>
-          <select id="health-medication" name="medication">
+          <label for="health-cycle">생리 주기</label>
+          <select id="health-cycle" name="cycle">
             <option value="unrecorded">미기록</option>
-            <option value="taken">복약함</option>
-            <option value="notTaken">복약하지 않음</option>
+            <option value="start">시작일</option>
+            <option value="ongoing">생리 중</option>
+            <option value="end">마지막 날</option>
+            <option value="none">생리 없음</option>
           </select>
-          <label for="health-observations">관찰 항목</label>
-          <textarea id="health-observations" name="observations" rows="2" maxlength="1000"></textarea>
+          <label for="health-supplement-status">영양제 복용 여부</label>
+          <select id="health-supplement-status" name="supplementStatus">
+            <option value="unrecorded">미기록</option>
+            <option value="taken">복용함</option>
+            <option value="notTaken">복용하지 않음</option>
+          </select>
+          <label for="health-supplements">영양제 이름·복용 메모</label>
+          <textarea id="health-supplements" name="supplements" rows="2" maxlength="1000"></textarea>
           <div class="form-footer"><button type="submit">건강 기록 저장</button></div>
         </form>
         <p id="health-status" role="status">iCloud에 로그인하면 건강 기록을 저장할 수 있습니다.</p>

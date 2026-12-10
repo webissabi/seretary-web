@@ -4,13 +4,14 @@ const healthRefresh = document.querySelector("#health-refresh");
 const healthForm = document.querySelector("#health-form");
 const healthStatus = document.querySelector("#health-status");
 const healthFields = {
-  symptoms: healthForm.elements.namedItem("symptoms"),
-  medication: healthForm.elements.namedItem("medication"),
-  observations: healthForm.elements.namedItem("observations"),
+  cycle: healthForm.elements.namedItem("cycle"),
+  supplementStatus: healthForm.elements.namedItem("supplementStatus"),
+  supplements: healthForm.elements.namedItem("supplements"),
 };
 const healthSave = healthForm.querySelector("button");
-const medicationValues = ["unrecorded", "taken", "notTaken"];
-const emptyHealthEntry = { symptoms: "", medication: "unrecorded", observations: "" };
+const cycleValues = ["unrecorded", "start", "ongoing", "end", "none"];
+const supplementValues = ["unrecorded", "taken", "notTaken"];
+const emptyHealthEntry = { cycle: "unrecorded", supplementStatus: "unrecorded", supplements: "" };
 let healthSession;
 
 function showHealthEntry(entry) {
@@ -44,9 +45,13 @@ function setHealthDatabase(database) {
 
 function readHealthEntry(record) {
   if (!record) return emptyHealthEntry;
-  const entry = JSON.parse(record.fields.entry.value);
-  if (typeof entry?.symptoms !== "string" || typeof entry?.observations !== "string"
-    || !medicationValues.includes(entry.medication)) {
+  const stored = JSON.parse(record.fields.entry.value);
+  if (!stored || typeof stored !== "object" || Array.isArray(stored)) {
+    throw new Error("Invalid health entry");
+  }
+  const entry = { ...emptyHealthEntry, ...stored };
+  if (!cycleValues.includes(entry.cycle) || !supplementValues.includes(entry.supplementStatus)
+    || typeof entry.supplements !== "string") {
     throw new Error("Invalid health entry");
   }
   return entry;
@@ -101,9 +106,9 @@ async function loadHealth() {
 
 function readHealthForm() {
   return {
-    symptoms: healthFields.symptoms.value.trim(),
-    medication: healthFields.medication.value,
-    observations: healthFields.observations.value.trim(),
+    cycle: healthFields.cycle.value,
+    supplementStatus: healthFields.supplementStatus.value,
+    supplements: healthFields.supplements.value.trim(),
   };
 }
 
@@ -124,11 +129,12 @@ healthForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const session = healthSession;
   if (!session?.loaded || session.saving) return;
-  const entry = readHealthForm();
-  if (!entry.symptoms && !entry.observations && entry.medication === "unrecorded" && !session.record) {
-    healthStatus.textContent = "증상, 복약 여부, 관찰 항목 중 하나를 기록해 주세요.";
+  const fields = readHealthForm();
+  if (!session.record && Object.entries(fields).every(([key, value]) => value === emptyHealthEntry[key])) {
+    healthStatus.textContent = "생리 주기 또는 영양제 복용을 기록해 주세요.";
     return;
   }
+  const entry = { ...session.entry, ...fields };
   session.saving = true;
   updateHealthControls();
   healthStatus.textContent = "iCloud에 건강 기록을 저장하는 중입니다.";
