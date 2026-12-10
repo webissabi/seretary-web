@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8fc">
   <title>나의 비서</title>
-  <link rel="stylesheet" href="web/style.css?v=3">
+  <link rel="stylesheet" href="web/style.css?v=4">
   <script src="web/cloudkit.js?v=4" defer></script>
-  <script src="web/today.js?v=3" defer></script>
+  <script src="web/today.js?v=4" defer></script>
   <script src="web/app.js?v=4" defer></script>
 </head>
 <body>
@@ -60,6 +60,26 @@
           <h3 id="tomorrow-title">내일 할 일</h3>
           <ul id="tomorrow-list" class="today-list"></ul>
           <p id="tomorrow-empty">내일 할 일이 비어 있습니다.</p>
+        </section>
+        <section id="today-routines" aria-labelledby="routines-title" hidden>
+          <h3 id="routines-title">오늘 루틴</h3>
+          <fieldset>
+            <legend>아침 루틴</legend>
+            <div class="routine-options">
+              <label><input type="radio" name="morning" value="pending" checked>미기록</label>
+              <label><input type="radio" name="morning" value="done">완료</label>
+              <label><input type="radio" name="morning" value="skipped">건너뜀</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>저녁 루틴</legend>
+            <div class="routine-options">
+              <label><input type="radio" name="evening" value="pending" checked>미기록</label>
+              <label><input type="radio" name="evening" value="done">완료</label>
+              <label><input type="radio" name="evening" value="skipped">건너뜀</label>
+            </div>
+          </fieldset>
+          <p id="routine-status" role="status"></p>
         </section>
       </section>
 

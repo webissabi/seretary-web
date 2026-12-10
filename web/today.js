@@ -9,6 +9,10 @@ const todayStatus = document.querySelector("#today-status");
 const tomorrowPreview = document.querySelector("#tomorrow-preview");
 const tomorrowList = document.querySelector("#tomorrow-list");
 const tomorrowEmpty = document.querySelector("#tomorrow-empty");
+const todayRoutines = document.querySelector("#today-routines");
+const routineOptions = todayRoutines.querySelectorAll("input");
+const routineStatus = document.querySelector("#routine-status");
+const routineStates = ["pending", "done", "skipped"];
 const taskZoneName = "DailyTaskLists";
 const taskZone = { zoneID: { zoneName: taskZoneName } };
 let todaySession;
@@ -33,6 +37,7 @@ function setTodayVisible(visible) {
 function setTodayDatabase(database) {
   todaySession = database ? { database, busy: false, zoneReady: false } : null;
   taskTitle.value = "";
+  routineStatus.textContent = "";
   renderToday();
   if (todaySession && !today.hidden) {
     loadToday();
@@ -50,6 +55,11 @@ function renderToday() {
   todayList.replaceChildren();
   tomorrowList.replaceChildren();
   tomorrowPreview.hidden = !session?.days;
+  todayRoutines.hidden = !session;
+  for (const option of routineOptions) {
+    option.disabled = !session?.routine || session.busy;
+    option.checked = option.value === (session?.routine?.statuses[option.name] ?? "pending");
+  }
 
   for (const item of session?.days?.current.items ?? []) {
     const row = document.createElement("li");
@@ -114,6 +124,15 @@ async function loadTaskDay(database, date) {
   return { date, items, record };
 }
 
+async function loadRoutineDay(database, date) {
+  const record = await fetchCloudRecord(database, "daily-routines-" + date, taskZone);
+  const statuses = record ? JSON.parse(record.fields.items.value) : { morning: "pending", evening: "pending" };
+  if (!routineStates.includes(statuses?.morning) || !routineStates.includes(statuses?.evening)) {
+    throw new Error("Invalid routine statuses");
+  }
+  return { date, statuses, record };
+}
+
 async function loadToday() {
   const session = todaySession;
   if (!session || session.busy) return;
@@ -121,8 +140,10 @@ async function loadToday() {
   const tomorrowDate = taskDateKey(1);
   session.busy = true;
   if (session.days?.current.date !== date) session.days = null;
+  if (session.routine?.date !== date) session.routine = null;
   renderToday();
   todayStatus.textContent = "iCloud에서 오늘 할 일을 불러오는 중입니다.";
+  routineStatus.textContent = "iCloud에서 루틴을 불러오는 중입니다.";
 
   try {
     if (!session.zoneReady) {
@@ -130,15 +151,29 @@ async function loadToday() {
       session.zoneReady = true;
     }
     if (session !== todaySession) return;
-    const [current, tomorrow] = await Promise.all([
-      loadTaskDay(session.database, date),
-      loadTaskDay(session.database, tomorrowDate),
+    const [tasks, routine] = await Promise.allSettled([
+      Promise.all([loadTaskDay(session.database, date), loadTaskDay(session.database, tomorrowDate)]),
+      loadRoutineDay(session.database, date),
     ]);
     if (session !== todaySession) return;
-    session.days = { current, tomorrow };
-    todayStatus.textContent = current.items.length ? "iCloud에서 불러왔습니다." : "오늘 할 일이 비어 있습니다.";
+    if (tasks.status === "fulfilled") {
+      const [current, tomorrow] = tasks.value;
+      session.days = { current, tomorrow };
+      todayStatus.textContent = current.items.length ? "iCloud에서 불러왔습니다." : "오늘 할 일이 비어 있습니다.";
+    } else {
+      showTodayError("불러오기", tasks.reason);
+    }
+    if (routine.status === "fulfilled") {
+      session.routine = routine.value;
+      routineStatus.textContent = "";
+    } else {
+      showTodayError("불러오기", routine.reason, routineStatus, "오늘 루틴");
+    }
   } catch (error) {
-    if (session === todaySession) showTodayError("불러오기", error);
+    if (session === todaySession) {
+      showTodayError("불러오기", error);
+      showTodayError("불러오기", error, routineStatus, "오늘 루틴");
+    }
   } finally {
     session.busy = false;
     if (session === todaySession) renderToday();
@@ -194,16 +229,50 @@ async function saveTaskDays(session, updatedLists, successMessage) {
   }
 }
 
-function showTodayError(operation, error) {
+function showTodayError(operation, error, status = todayStatus, label = "오늘 할 일") {
   const code = error?.ckErrorCode;
   if (["CONFLICT", "EXISTS", "ATOMIC_ERROR"].includes(code)) {
-    todayStatus.textContent = "다른 기기에서 목록을 변경했습니다. 새로고침 후 다시 시도해 주세요.";
+    status.textContent = "다른 기기에서 변경했습니다. 새로고침 후 다시 시도해 주세요.";
   } else {
     const detail = typeof code === "string" && /^[A-Z_]{1,40}$/.test(code) ? " (" + code + ")" : "";
-    todayStatus.textContent = "오늘 할 일 " + operation + "에 실패했습니다" + detail + ".";
+    status.textContent = label + " " + operation + "에 실패했습니다" + detail + ".";
   }
 }
 
+async function saveRoutineStatus(event) {
+  const session = todaySession;
+  const routine = session?.routine;
+  if (!routine || session.busy) return;
+  if (routine.date !== taskDateKey()) {
+    setTodayVisible(true);
+    return;
+  }
+  const { name, value } = event.currentTarget;
+  const statuses = { ...routine.statuses, [name]: value };
+  session.busy = true;
+  renderToday();
+  routineStatus.textContent = "iCloud에 루틴을 저장하는 중입니다.";
+  try {
+    const [record] = await saveCloudRecords(session.database, [{
+      record: {
+        recordName: "daily-routines-" + routine.date,
+        recordType: "DailyTasks",
+        fields: { items: { value: JSON.stringify(statuses), type: "STRING" } },
+      },
+      existing: routine.record,
+    }], taskZone);
+    if (session !== todaySession) return;
+    Object.assign(routine, { statuses, record });
+    routineStatus.textContent = "루틴 상태를 저장했습니다.";
+  } catch (error) {
+    if (session === todaySession) showTodayError("저장", error, routineStatus, "오늘 루틴");
+  } finally {
+    session.busy = false;
+    if (session === todaySession) renderToday();
+  }
+}
+
+for (const option of routineOptions) option.addEventListener("change", saveRoutineStatus);
 todayRefresh.addEventListener("click", loadToday);
 window.addEventListener("focus", () => {
   if (!today.hidden) setTodayVisible(true);
