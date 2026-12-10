@@ -169,6 +169,50 @@ textarea { resize: vertical; min-height: 88px; }
 #cloud-status { color: var(--muted); font-size: .9rem; line-height: 1.5; }
 #status { margin: 0; color: var(--muted); font-size: .88rem; }
 
+.today-heading, .today-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.today-heading h2 { margin-bottom: 5px; }
+#today-date, #today-status { color: var(--muted); font-size: .9rem; }
+.today-form, .today-list { margin-top: 20px; }
+.today-entry input { min-width: 0; margin: 0; }
+.primary-button, .secondary-button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  white-space: nowrap;
+  font-weight: 650;
+}
+.primary-button { background: var(--accent); color: white; }
+.secondary-button { background: white; color: var(--accent); }
+.primary-button:disabled, .secondary-button:disabled { opacity: .55; cursor: wait; }
+.today-list { padding: 0; list-style: none; }
+.today-list:empty { margin: 0; }
+.today-list li { border-bottom: 1px solid var(--border); }
+.today-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  margin: 0;
+  padding: 8px 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.today-list input {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.today-list input:checked + span { color: var(--muted); text-decoration: line-through; }
+#today-status { margin: 14px 0 0; }
+
 @media (max-width: 620px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .sidebar {

@@ -45,9 +45,9 @@ async function connectCloudKit(onSessionChange) {
   return true;
 }
 
-async function fetchCloudSettings(database, mode) {
+async function fetchCloudRecord(database, recordName) {
   try {
-    const response = await database.fetchRecords(["assistant-" + mode]);
+    const response = await database.fetchRecords([recordName]);
     if (response.hasErrors) throw response.errors[0];
     const record = response.records[0];
     if (!record) throw new Error("CloudKit record missing");
@@ -58,20 +58,14 @@ async function fetchCloudSettings(database, mode) {
   }
 }
 
-async function saveCloudSettings(database, mode, settings, existing) {
-  const record = {
-    recordName: "assistant-" + mode,
-    recordType: "AssistantSettings",
-    fields: {
-      assistantName: { value: settings.name, type: "STRING" },
-      tone: { value: settings.tone, type: "STRING" },
-    },
-  };
+async function saveCloudRecord(database, record, existing) {
   if (existing) {
     if (!existing.recordChangeTag) throw new Error("CloudKit version missing");
     record.recordChangeTag = existing.recordChangeTag;
   }
   const response = await database.saveRecords([record]);
   if (response.hasErrors) throw response.errors[0];
-  if (!response.records[0]) throw new Error("CloudKit save result missing");
+  const saved = response.records[0];
+  if (!saved?.recordChangeTag) throw new Error("CloudKit save result missing");
+  return saved;
 }

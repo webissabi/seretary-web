@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8fc">
   <title>나의 비서</title>
-  <link rel="stylesheet" href="web/style.css">
-  <script src="web/cloudkit.js?v=2" defer></script>
-  <script src="web/app.js?v=3" defer></script>
+  <link rel="stylesheet" href="web/style.css?v=2">
+  <script src="web/cloudkit.js?v=3" defer></script>
+  <script src="web/today.js?v=1" defer></script>
+  <script src="web/app.js?v=4" defer></script>
 </head>
 <body>
   <div class="workspace">
@@ -38,9 +39,28 @@
         <img id="portrait" src="essets/usagi/usagi.png" alt="">
       </header>
 
+      <section aria-labelledby="today-title" class="settings" id="today">
+        <div class="today-heading">
+          <div>
+            <h2 id="today-title">오늘 할 일</h2>
+            <time id="today-date"></time>
+          </div>
+          <button type="button" id="today-refresh" class="secondary-button" hidden>새로고침</button>
+        </div>
+        <form id="today-form" class="today-form" hidden>
+          <label for="task-title">할 일</label>
+          <div class="today-entry">
+            <input id="task-title" maxlength="120" required>
+            <button type="submit" class="primary-button">추가</button>
+          </div>
+        </form>
+        <ul id="today-list" class="today-list"></ul>
+        <p id="today-status" role="status">iCloud에 로그인하면 오늘 할 일을 저장할 수 있습니다.</p>
+      </section>
+
       <section aria-labelledby="settings-title" class="settings">
         <h2 id="settings-title">비서 설정</h2>
-        <form>
+        <form id="settings-form">
           <label for="name">이름</label>
           <input id="name" name="name" maxlength="40" required>
           <label for="tone">말투</label>

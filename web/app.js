@@ -20,7 +20,7 @@ const assistants = {
   },
 };
 
-const form = document.querySelector("form");
+const form = document.querySelector("#settings-form");
 const nameInput = form.elements.namedItem("name");
 const toneInput = form.elements.namedItem("tone");
 const status = document.querySelector("#status");
@@ -68,6 +68,7 @@ function persist() {
 function renderAssistant() {
   const assistant = assistants[activeMode];
   hero.dataset.mode = activeMode;
+  setTodayVisible(activeMode === "life");
   document.querySelector("#role").textContent = assistant.role;
   document.querySelector("#assistant-name").textContent = settings[activeMode].name;
   document.querySelector("#portrait").src = assistant.portrait;
@@ -128,6 +129,7 @@ let cloudSession;
 
 connectCloudKit((database, error) => {
   cloudSession = database ? { database } : null;
+  setTodayDatabase(database);
   cloudActions.hidden = !cloudSession;
   cloudStatus.textContent = error ?? (cloudSession
     ? "선택한 비서의 설정을 올리거나 불러올 수 있습니다."
@@ -149,7 +151,8 @@ async function syncSettings(upload) {
   let operation = "조회";
 
   try {
-    const record = await fetchCloudSettings(session.database, mode);
+    const recordName = "assistant-" + mode;
+    const record = await fetchCloudRecord(session.database, recordName);
     if (session !== cloudSession) return;
     const name = record?.fields?.assistantName?.value;
     const tone = record?.fields?.tone?.value;
@@ -164,7 +167,14 @@ async function syncSettings(upload) {
         return;
       }
       operation = "저장";
-      await saveCloudSettings(session.database, mode, local, record);
+      await saveCloudRecord(session.database, {
+        recordName,
+        recordType: "AssistantSettings",
+        fields: {
+          assistantName: { value: local.name, type: "STRING" },
+          tone: { value: local.tone, type: "STRING" },
+        },
+      }, record);
       if (session === cloudSession) cloudStatus.textContent = assistantType + " 설정을 iCloud에 저장했습니다.";
       return;
     }
