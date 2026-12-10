@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8fc">
   <title>나의 비서</title>
-  <link rel="stylesheet" href="web/style.css?v=2">
-  <script src="web/cloudkit.js?v=3" defer></script>
-  <script src="web/today.js?v=1" defer></script>
+  <link rel="stylesheet" href="web/style.css?v=3">
+  <script src="web/cloudkit.js?v=4" defer></script>
+  <script src="web/today.js?v=2" defer></script>
   <script src="web/app.js?v=4" defer></script>
 </head>
 <body>
@@ -56,6 +56,11 @@
         </form>
         <ul id="today-list" class="today-list"></ul>
         <p id="today-status" role="status">iCloud에 로그인하면 오늘 할 일을 저장할 수 있습니다.</p>
+        <section id="tomorrow-preview" aria-labelledby="tomorrow-title" hidden>
+          <h3 id="tomorrow-title">내일 할 일</h3>
+          <ul id="tomorrow-list" class="today-list"></ul>
+          <p id="tomorrow-empty">내일 할 일이 비어 있습니다.</p>
+        </section>
       </section>
 
       <section aria-labelledby="settings-title" class="settings">

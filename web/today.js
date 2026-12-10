@@ -6,10 +6,15 @@ const addTaskButton = todayForm.querySelector("button");
 const todayList = document.querySelector("#today-list");
 const todayRefresh = document.querySelector("#today-refresh");
 const todayStatus = document.querySelector("#today-status");
+const tomorrowPreview = document.querySelector("#tomorrow-preview");
+const tomorrowList = document.querySelector("#tomorrow-list");
+const tomorrowEmpty = document.querySelector("#tomorrow-empty");
+const taskZone = { zoneID: "DailyTaskLists" };
 let todaySession;
 
-function todayKey() {
+function taskDateKey(offset = 0) {
   const date = new Date();
+  date.setDate(date.getDate() + offset);
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return [date.getFullYear(), month, day].join("-");
@@ -17,15 +22,15 @@ function todayKey() {
 
 function setTodayVisible(visible) {
   today.hidden = !visible;
-  todayDate.dateTime = todayKey();
+  todayDate.dateTime = taskDateKey();
   todayDate.textContent = new Intl.DateTimeFormat("ko-KR", {
     month: "long", day: "numeric", weekday: "long",
   }).format(new Date());
-  if (visible && todaySession?.date !== todayDate.dateTime) loadToday();
+  if (visible && todaySession?.days?.current.date !== todayDate.dateTime) loadToday();
 }
 
 function setTodayDatabase(database) {
-  todaySession = database ? { database, busy: false, loaded: false, items: [] } : null;
+  todaySession = database ? { database, busy: false, zoneReady: false } : null;
   taskTitle.value = "";
   renderToday();
   if (todaySession && !today.hidden) {
@@ -37,53 +42,100 @@ function setTodayDatabase(database) {
 
 function renderToday() {
   const session = todaySession;
-  todayForm.hidden = !session?.loaded;
+  todayForm.hidden = !session?.days;
   todayRefresh.hidden = !session;
   todayRefresh.disabled = session?.busy ?? false;
-  addTaskButton.disabled = !session?.loaded || session.busy;
+  addTaskButton.disabled = !session?.days || session.busy;
   todayList.replaceChildren();
+  tomorrowList.replaceChildren();
+  tomorrowPreview.hidden = !session?.days;
 
-  for (const item of session?.items ?? []) {
+  for (const item of session?.days?.current.items ?? []) {
     const row = document.createElement("li");
     const label = document.createElement("label");
     const checkbox = document.createElement("input");
     const title = document.createElement("span");
     checkbox.type = "checkbox";
     checkbox.checked = item.done;
-    checkbox.disabled = session.busy || !session.loaded;
+    checkbox.disabled = session.busy;
     checkbox.addEventListener("change", () => {
-      const items = session.items.map((task) => task.id === item.id ? { ...task, done: checkbox.checked } : task);
-      saveToday(session, items);
+      const items = session.days.current.items.map((task) =>
+        task.id === item.id ? { ...task, done: checkbox.checked } : task);
+      saveTaskDays(session, { current: items }, "iCloud에 저장했습니다.");
     });
     title.textContent = item.title;
     label.append(checkbox, title);
     row.append(label);
+    if (!item.done) {
+      const move = document.createElement("button");
+      move.type = "button";
+      move.className = "secondary-button";
+      move.textContent = "내일로 옮기기";
+      move.setAttribute("aria-label", item.title + " 내일로 옮기기");
+      move.disabled = session.busy;
+      move.addEventListener("click", () => moveToTomorrow(session, item.id));
+      row.append(move);
+    }
     todayList.append(row);
   }
+
+  const tomorrowItems = session?.days?.tomorrow.items ?? [];
+  tomorrowEmpty.hidden = tomorrowItems.length > 0;
+  for (const item of tomorrowItems) {
+    const row = document.createElement("li");
+    row.textContent = item.title;
+    tomorrowList.append(row);
+  }
+}
+
+async function ensureTaskZone(database) {
+  const response = await database.fetchAllRecordZones();
+  if (response.hasErrors) throw response.errors[0];
+  if (response.zones.some((zone) => zone.zoneID.zoneName === taskZone.zoneID)) return;
+  try {
+    const created = await database.saveRecordZones(taskZone.zoneID);
+    if (created.hasErrors) throw created.errors[0];
+  } catch (error) {
+    if (error?.ckErrorCode !== "EXISTS") throw error;
+  }
+}
+
+async function loadTaskDay(database, date) {
+  const name = "daily-tasks-" + date;
+  const record = await fetchCloudRecord(database, name, taskZone);
+  // Lists saved before transfers used the default zone. Their first edit copies them into the task zone.
+  const source = record ?? await fetchCloudRecord(database, name);
+  const items = source ? JSON.parse(source.fields.items.value) : [];
+  if (!Array.isArray(items) || items.some((item) =>
+    typeof item?.id !== "string" || typeof item?.title !== "string" || typeof item?.done !== "boolean")) {
+    throw new Error("Invalid daily tasks");
+  }
+  return { date, items, record };
 }
 
 async function loadToday() {
   const session = todaySession;
   if (!session || session.busy) return;
-  const date = todayKey();
+  const date = taskDateKey();
+  const tomorrowDate = taskDateKey(1);
   session.busy = true;
-  if (session.date !== date) {
-    session.loaded = false;
-    session.items = [];
-  }
+  if (session.days?.current.date !== date) session.days = null;
   renderToday();
   todayStatus.textContent = "iCloud에서 오늘 할 일을 불러오는 중입니다.";
 
   try {
-    const record = await fetchCloudRecord(session.database, "daily-tasks-" + date);
-    if (session !== todaySession) return;
-    const items = record ? JSON.parse(record.fields.items.value) : [];
-    if (!Array.isArray(items) || items.some((item) =>
-      typeof item?.id !== "string" || typeof item?.title !== "string" || typeof item?.done !== "boolean")) {
-      throw new Error("Invalid daily tasks");
+    if (!session.zoneReady) {
+      await ensureTaskZone(session.database);
+      session.zoneReady = true;
     }
-    Object.assign(session, { record, items, date, loaded: true });
-    todayStatus.textContent = items.length ? "iCloud에서 불러왔습니다." : "오늘 할 일이 비어 있습니다.";
+    if (session !== todaySession) return;
+    const [current, tomorrow] = await Promise.all([
+      loadTaskDay(session.database, date),
+      loadTaskDay(session.database, tomorrowDate),
+    ]);
+    if (session !== todaySession) return;
+    session.days = { current, tomorrow };
+    todayStatus.textContent = current.items.length ? "iCloud에서 불러왔습니다." : "오늘 할 일이 비어 있습니다.";
   } catch (error) {
     if (session === todaySession) showTodayError("불러오기", error);
   } finally {
@@ -92,9 +144,20 @@ async function loadToday() {
   }
 }
 
-async function saveToday(session, items) {
-  if (session !== todaySession || !session?.loaded || session.busy) return false;
-  if (session.date !== todayKey()) {
+function moveToTomorrow(session, id) {
+  const current = session.days.current.items;
+  const item = current.find((task) => task.id === id);
+  if (!item || item.done) return;
+  const tomorrow = session.days.tomorrow.items;
+  saveTaskDays(session, {
+    current: current.filter((task) => task.id !== id),
+    tomorrow: tomorrow.some((task) => task.id === id) ? tomorrow : [...tomorrow, item],
+  }, "할 일을 내일로 옮겼습니다.");
+}
+
+async function saveTaskDays(session, updatedLists, successMessage) {
+  if (session !== todaySession || !session?.days || session.busy) return false;
+  if (session.days.current.date !== taskDateKey()) {
     setTodayVisible(true);
     return false;
   }
@@ -103,14 +166,23 @@ async function saveToday(session, items) {
   todayStatus.textContent = "iCloud에 오늘 할 일을 저장하는 중입니다.";
 
   try {
-    const record = await saveCloudRecord(session.database, {
-      recordName: "daily-tasks-" + session.date,
-      recordType: "DailyTasks",
-      fields: { items: { value: JSON.stringify(items), type: "STRING" } },
-    }, session.record);
+    const changes = Object.entries(updatedLists);
+    const records = await saveCloudRecords(session.database, changes.map(([key, items]) => {
+      const day = session.days[key];
+      return {
+        record: {
+          recordName: "daily-tasks-" + day.date,
+          recordType: "DailyTasks",
+          fields: { items: { value: JSON.stringify(items), type: "STRING" } },
+        },
+        existing: day.record,
+      };
+    }), { ...taskZone, atomic: true });
     if (session !== todaySession) return false;
-    Object.assign(session, { record, items });
-    todayStatus.textContent = "iCloud에 저장했습니다.";
+    changes.forEach(([key, items], index) => {
+      Object.assign(session.days[key], { items, record: records[index] });
+    });
+    todayStatus.textContent = successMessage;
     return true;
   } catch (error) {
     if (session === todaySession) showTodayError("저장", error);
@@ -123,7 +195,7 @@ async function saveToday(session, items) {
 
 function showTodayError(operation, error) {
   const code = error?.ckErrorCode;
-  if (["CONFLICT", "EXISTS"].includes(code)) {
+  if (["CONFLICT", "EXISTS", "ATOMIC_ERROR"].includes(code)) {
     todayStatus.textContent = "다른 기기에서 목록을 변경했습니다. 새로고침 후 다시 시도해 주세요.";
   } else {
     const detail = typeof code === "string" && /^[A-Z_]{1,40}$/.test(code) ? " (" + code + ")" : "";
@@ -139,7 +211,7 @@ window.addEventListener("focus", () => {
 todayForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const session = todaySession;
-  if (!session?.loaded || session.busy) return;
+  if (!session?.days || session.busy) return;
   const title = taskTitle.value.trim();
   if (!title) {
     todayStatus.textContent = "할 일을 입력해 주세요.";
@@ -147,7 +219,8 @@ todayForm.addEventListener("submit", async (event) => {
     return;
   }
   const item = { id: crypto.randomUUID(), title, done: false };
-  if (await saveToday(session, [...session.items, item]) && taskTitle.value.trim() === title) {
+  const items = [...session.days.current.items, item];
+  if (await saveTaskDays(session, { current: items }, "iCloud에 저장했습니다.") && taskTitle.value.trim() === title) {
     taskTitle.value = "";
     if (!today.hidden) taskTitle.focus();
   }

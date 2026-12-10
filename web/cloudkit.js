@@ -45,9 +45,9 @@ async function connectCloudKit(onSessionChange) {
   return true;
 }
 
-async function fetchCloudRecord(database, recordName) {
+async function fetchCloudRecord(database, recordName, options) {
   try {
-    const response = await database.fetchRecords([recordName]);
+    const response = await database.fetchRecords([recordName], options);
     if (response.hasErrors) throw response.errors[0];
     const record = response.records[0];
     if (!record) throw new Error("CloudKit record missing");
@@ -58,14 +58,22 @@ async function fetchCloudRecord(database, recordName) {
   }
 }
 
-async function saveCloudRecord(database, record, existing) {
-  if (existing) {
+async function saveCloudRecords(database, changes, options) {
+  const records = changes.map(({ record, existing }) => {
+    if (!existing) return record;
     if (!existing.recordChangeTag) throw new Error("CloudKit version missing");
-    record.recordChangeTag = existing.recordChangeTag;
-  }
-  const response = await database.saveRecords([record]);
+    return { ...record, recordChangeTag: existing.recordChangeTag };
+  });
+  const response = await database.saveRecords(records, options);
   if (response.hasErrors) throw response.errors[0];
-  const saved = response.records[0];
-  if (!saved?.recordChangeTag) throw new Error("CloudKit save result missing");
+  return records.map(({ recordName }) => {
+    const saved = response.records.find((record) => record.recordName === recordName);
+    if (!saved?.recordChangeTag) throw new Error("CloudKit save result missing");
+    return saved;
+  });
+}
+
+async function saveCloudRecord(database, record, existing) {
+  const [saved] = await saveCloudRecords(database, [{ record, existing }]);
   return saved;
 }
