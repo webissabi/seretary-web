@@ -33,7 +33,11 @@ try {
 } catch {
   saved = null;
 }
-let activeMode = saved?.mode === "business" ? "business" : "life";
+const pageURL = new URL(location.href);
+const requestedMode = pageURL.searchParams.get("mode");
+let activeMode = Object.hasOwn(assistants, requestedMode)
+  ? requestedMode
+  : saved?.mode === "business" ? "business" : "life";
 const settings = {
   life: { ...assistants.life.defaults, ...saved?.settings?.life },
   business: { ...assistants.business.defaults, ...saved?.settings?.business },
@@ -80,6 +84,10 @@ for (const button of modeButtons) {
     if (button.dataset.mode === activeMode) return;
     drafts[activeMode] = { name: nameInput.value, tone: toneInput.value };
     activeMode = button.dataset.mode;
+    if (pageURL.searchParams.has("mode")) {
+      pageURL.searchParams.delete("mode");
+      history.replaceState(history.state, "", pageURL);
+    }
     renderAssistant();
     persist();
   });
