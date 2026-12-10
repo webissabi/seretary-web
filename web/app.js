@@ -138,6 +138,7 @@ async function syncSettings(upload) {
   const assistantType = assistants[mode].role;
   cloudSave.disabled = cloudLoad.disabled = true;
   cloudStatus.textContent = "iCloud 설정을 확인하는 중입니다.";
+  let operation = "조회";
 
   try {
     const record = await fetchCloudSettings(session.database, mode);
@@ -154,6 +155,7 @@ async function syncSettings(upload) {
         cloudStatus.textContent = "iCloud 설정을 그대로 두었습니다.";
         return;
       }
+      operation = "저장";
       await saveCloudSettings(session.database, mode, local, record);
       if (session === cloudSession) cloudStatus.textContent = assistantType + " 설정을 iCloud에 저장했습니다.";
       return;
@@ -183,9 +185,15 @@ async function syncSettings(upload) {
     cloudStatus.textContent = assistantType + "의 iCloud 설정을 불러왔습니다.";
   } catch (error) {
     if (session !== cloudSession) return;
-    cloudStatus.textContent = ["CONFLICT", "EXISTS"].includes(error?.ckErrorCode)
-      ? "다른 기기에서 설정을 바꿨습니다. iCloud 설정을 확인해 주세요."
-      : "iCloud 동기화에 실패했습니다. 연결을 확인한 뒤 다시 시도해 주세요.";
+    const code = error?.ckErrorCode;
+    if (["CONFLICT", "EXISTS"].includes(code)) {
+      cloudStatus.textContent = "다른 기기에서 설정을 바꿨습니다. iCloud 설정을 확인해 주세요.";
+    } else if (["AUTHENTICATION_REQUIRED", "AUTHENTICATION_FAILED"].includes(code)) {
+      cloudStatus.textContent = "Apple 로그인 상태를 확인할 수 없습니다. 로그아웃 후 다시 로그인해 주세요.";
+    } else {
+      const detail = typeof code === "string" && /^[A-Z_]{1,40}$/.test(code) ? code : "응답 확인 필요";
+      cloudStatus.textContent = "iCloud 설정 " + operation + "에 실패했습니다 (" + detail + ").";
+    }
   } finally {
     cloudSave.disabled = cloudLoad.disabled = false;
   }
