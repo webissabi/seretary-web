@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8fc">
   <title>나의 비서</title>
-  <link rel="stylesheet" href="web/style.css?v=8">
+  <link rel="stylesheet" href="web/style.css?v=9">
   <script src="web/cloudkit.js?v=4" defer></script>
-  <script src="web/today.js?v=4" defer></script>
+  <script src="web/today.js?v=5" defer></script>
   <script src="web/calendar.js?v=3" defer></script>
   <script src="web/health.js?v=3" defer></script>
   <script src="web/budget.js?v=1" defer></script>
-  <script src="web/app.js?v=6" defer></script>
+  <script src="web/business.js?v=1" defer></script>
+  <script src="web/app.js?v=7" defer></script>
 </head>
 <body>
   <div class="workspace">
@@ -192,6 +193,52 @@
             </form>
             <p id="expense-empty">선택한 월에 기록된 지출이 없습니다.</p>
             <ul id="expense-list" class="today-list"></ul>
+          </section>
+        </div>
+      </section>
+
+      <section aria-labelledby="project-title" class="settings" id="project" hidden>
+        <div class="today-heading">
+          <h2 id="project-title">Seretary 프로젝트</h2>
+          <button type="button" id="project-refresh" class="secondary-button" hidden>프로젝트 새로고침</button>
+        </div>
+        <p id="project-status" role="status">iCloud에 로그인하면 프로젝트를 기록할 수 있습니다.</p>
+        <div id="project-content" hidden>
+          <p id="project-current"></p>
+          <form id="project-form" class="project-form">
+            <label for="project-stage">프로젝트 단계</label>
+            <select id="project-stage"></select>
+            <div id="project-reason-row" hidden>
+              <label for="project-stage-reason">단계 변경 근거</label>
+              <textarea id="project-stage-reason" rows="2" maxlength="500"></textarea>
+            </div>
+            <label for="project-next-action">다음 행동</label>
+            <input id="project-next-action" maxlength="160" required>
+            <label for="project-output">단계별 결과물</label>
+            <textarea id="project-output" rows="3" maxlength="3000"></textarea>
+            <div class="form-footer"><button type="submit">프로젝트 저장</button></div>
+          </form>
+          <section class="budget-section" aria-labelledby="project-decisions-title">
+            <h3 id="project-decisions-title">최근 결정과 근거</h3>
+            <form id="project-decision-form" class="project-form">
+              <label for="project-decision">결정</label>
+              <input id="project-decision" maxlength="160" required>
+              <label for="project-decision-reason">근거</label>
+              <textarea id="project-decision-reason" rows="2" maxlength="500" required></textarea>
+              <div class="form-footer"><button type="submit">결정 저장</button></div>
+            </form>
+            <ul id="project-decisions" class="today-list"></ul>
+          </section>
+          <section class="budget-section" aria-labelledby="project-tasks-title">
+            <h3 id="project-tasks-title">사업 작업</h3>
+            <form id="project-task-form">
+              <label for="project-task">작업 제목</label>
+              <div class="today-entry">
+                <input id="project-task" maxlength="120" required>
+                <button type="submit" class="primary-button">추가</button>
+              </div>
+            </form>
+            <ul id="project-tasks" class="today-list"></ul>
           </section>
         </div>
       </section>

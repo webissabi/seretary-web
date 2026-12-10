@@ -71,6 +71,7 @@ function renderAssistant() {
   setTodayVisible(activeMode === "life");
   setHealthVisible(activeMode === "life");
   setBudgetVisible(activeMode === "life");
+  setProjectVisible(activeMode === "business");
   document.querySelector("#role").textContent = assistant.role;
   document.querySelector("#assistant-name").textContent = settings[activeMode].name;
   document.querySelector("#portrait").src = assistant.portrait;
@@ -134,6 +135,7 @@ connectCloudKit((database, error) => {
   setTodayDatabase(database);
   setHealthDatabase(database);
   setBudgetDatabase(database);
+  setProjectDatabase(database);
   cloudActions.hidden = !cloudSession;
   cloudStatus.textContent = error ?? (cloudSession
     ? "선택한 비서의 설정을 올리거나 불러올 수 있습니다."

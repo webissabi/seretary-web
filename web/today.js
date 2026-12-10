@@ -26,12 +26,13 @@ function taskDateKey(offset = 0) {
 }
 
 function setTodayVisible(visible) {
+  const wasHidden = today.hidden;
   today.hidden = !visible;
   todayDate.dateTime = taskDateKey();
   todayDate.textContent = new Intl.DateTimeFormat("ko-KR", {
     month: "long", day: "numeric", weekday: "long",
   }).format(new Date());
-  if (visible && todaySession?.days?.current.date !== todayDate.dateTime) loadToday();
+  if (visible && (wasHidden || todaySession?.days?.current.date !== todayDate.dateTime)) loadToday();
 }
 
 function setTodayDatabase(database) {
@@ -76,7 +77,17 @@ function renderToday() {
     });
     title.textContent = item.title;
     label.append(checkbox, title);
-    row.append(label);
+    const titleBlock = document.createElement("div");
+    titleBlock.className = "task-title-block";
+    titleBlock.append(label);
+    if (item.origin?.projectId === "seretary" && typeof item.origin.taskId === "string") {
+      const origin = document.createElement("a");
+      origin.className = "task-origin";
+      origin.href = "?mode=business#project-task-" + encodeURIComponent(item.origin.taskId);
+      origin.textContent = "Seretary 프로젝트 원본";
+      titleBlock.append(origin);
+    }
+    row.append(titleBlock);
     if (!item.done) {
       const move = document.createElement("button");
       move.type = "button";
@@ -122,6 +133,36 @@ async function loadTaskDay(database, date) {
     throw new Error("Invalid daily tasks");
   }
   return { date, items, record };
+}
+
+function taskDayChange(day, items) {
+  return {
+    record: {
+      recordName: "daily-tasks-" + day.date,
+      recordType: "DailyTasks",
+      fields: { items: { value: JSON.stringify(items), type: "STRING" } },
+    },
+    existing: day.record,
+  };
+}
+
+async function addProjectTaskToToday(database, task) {
+  await ensureTaskZone(database);
+  const date = taskDateKey();
+  const nextDate = taskDateKey(1);
+  const id = "seretary-" + task.id + "-" + date;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const current = await loadTaskDay(database, date);
+    const tomorrow = await loadTaskDay(database, nextDate);
+    if ([...current.items, ...tomorrow.items].some((item) => item.id === id)) return false;
+    const item = { id, title: task.title, done: false, origin: { projectId: "seretary", taskId: task.id } };
+    try {
+      await saveCloudRecords(database, [taskDayChange(current, [...current.items, item])], taskZone);
+      return true;
+    } catch (error) {
+      if (attempt || !["CONFLICT", "EXISTS"].includes(error?.ckErrorCode)) throw error;
+    }
+  }
 }
 
 async function loadRoutineDay(database, date) {
@@ -203,17 +244,9 @@ async function saveTaskDays(session, updatedLists, successMessage) {
 
   try {
     const changes = Object.entries(updatedLists);
-    const records = await saveCloudRecords(session.database, changes.map(([key, items]) => {
-      const day = session.days[key];
-      return {
-        record: {
-          recordName: "daily-tasks-" + day.date,
-          recordType: "DailyTasks",
-          fields: { items: { value: JSON.stringify(items), type: "STRING" } },
-        },
-        existing: day.record,
-      };
-    }), { ...taskZone, atomic: true });
+    const records = await saveCloudRecords(session.database,
+      changes.map(([key, items]) => taskDayChange(session.days[key], items)),
+      { ...taskZone, atomic: true });
     if (session !== todaySession) return false;
     changes.forEach(([key, items], index) => {
       Object.assign(session.days[key], { items, record: records[index] });
