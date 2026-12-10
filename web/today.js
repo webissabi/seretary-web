@@ -9,7 +9,8 @@ const todayStatus = document.querySelector("#today-status");
 const tomorrowPreview = document.querySelector("#tomorrow-preview");
 const tomorrowList = document.querySelector("#tomorrow-list");
 const tomorrowEmpty = document.querySelector("#tomorrow-empty");
-const taskZone = { zoneID: "DailyTaskLists" };
+const taskZoneName = "DailyTaskLists";
+const taskZone = { zoneID: { zoneName: taskZoneName } };
 let todaySession;
 
 function taskDateKey(offset = 0) {
@@ -91,9 +92,9 @@ function renderToday() {
 async function ensureTaskZone(database) {
   const response = await database.fetchAllRecordZones();
   if (response.hasErrors) throw response.errors[0];
-  if (response.zones.some((zone) => zone.zoneID.zoneName === taskZone.zoneID)) return;
+  if (response.zones.some((zone) => zone.zoneID.zoneName === taskZoneName)) return;
   try {
-    const created = await database.saveRecordZones(taskZone.zoneID);
+    const created = await database.saveRecordZones(taskZoneName);
     if (created.hasErrors) throw created.errors[0];
   } catch (error) {
     if (error?.ckErrorCode !== "EXISTS") throw error;
