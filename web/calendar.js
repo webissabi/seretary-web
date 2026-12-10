@@ -32,7 +32,11 @@ async function fetchCalendarEvents(token, days) {
       headers: { Authorization: "Bearer " + token },
       cache: "no-store",
     });
-    if (!response.ok) throw new Error(String(response.status));
+    if (!response.ok) {
+      const { error } = await response.json().catch(() => ({}));
+      const reasons = [...(error?.details ?? []), ...(error?.errors ?? [])].map((entry) => entry.reason);
+      throw Object.assign(new Error("Google Calendar request failed"), { status: response.status, reasons });
+    }
     const page = await response.json();
     events.push(...(page.items ?? []));
     pageToken = page.nextPageToken;
@@ -77,12 +81,18 @@ async function loadCalendar() {
     calendarStatus.textContent = "";
   } catch (error) {
     calendarAgenda.hidden = true;
-    if (error.message === "401") {
+    const reasons = error.reasons ?? [];
+    if (error.status === 401) {
       calendarAccess = null;
       calendarStatus.textContent = "Google 연결이 만료됐습니다. 다시 연결해 주세요.";
-    } else if (error.message === "403") {
+    } else if (reasons.includes("SERVICE_DISABLED") || reasons.includes("accessNotConfigured")) {
+      calendarStatus.textContent = "이 OAuth 프로젝트에서 Google Calendar API가 꺼져 있습니다. 활성화 후 일정을 새로고침해 주세요.";
+    } else if (reasons.includes("ACCESS_TOKEN_SCOPE_INSUFFICIENT") || reasons.includes("insufficientPermissions")) {
       calendarAccess = null;
-      calendarStatus.textContent = "Google 캘린더 조회 권한을 확인해 주세요 (403).";
+      calendarStatus.textContent = "Google 캘린더 읽기 권한이 필요합니다. 다시 연결해 권한을 허용해 주세요.";
+    } else if (error.status === 403) {
+      const reason = reasons.find((value) => typeof value === "string" && /^[a-zA-Z_]{1,60}$/.test(value));
+      calendarStatus.textContent = "Google 캘린더 조회가 거부됐습니다 (403" + (reason ? " · " + reason : "") + ").";
     } else {
       calendarStatus.textContent = "Google 일정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
     }
