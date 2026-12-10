@@ -71,6 +71,7 @@ function renderAssistant() {
   setTodayVisible(activeMode === "life");
   setHealthVisible(activeMode === "life");
   setBudgetVisible(activeMode === "life");
+  setDiscussionVisible(activeMode === "life");
   setProjectVisible(activeMode === "business");
   document.querySelector("#role").textContent = assistant.role;
   document.querySelector("#assistant-name").textContent = settings[activeMode].name;
@@ -136,6 +137,7 @@ connectCloudKit((database, error) => {
   setTodayDatabase(database);
   setHealthDatabase(database);
   setBudgetDatabase(database);
+  setDiscussionDatabase(database);
   setProjectDatabase(database);
   cloudActions.hidden = !cloudSession;
   cloudStatus.textContent = error ?? (cloudSession

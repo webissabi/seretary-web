@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8fc">
   <title>나의 비서</title>
-  <link rel="stylesheet" href="web/style.css?v=10">
+  <link rel="stylesheet" href="web/style.css?v=11">
   <script src="web/registration.js?v=1" defer></script>
   <script src="web/cloudkit.js?v=4" defer></script>
   <script src="web/today.js?v=6" defer></script>
@@ -13,7 +13,8 @@
   <script src="web/health.js?v=4" defer></script>
   <script src="web/budget.js?v=2" defer></script>
   <script src="web/business.js?v=2" defer></script>
-  <script src="web/app.js?v=8" defer></script>
+  <script src="web/discussion.js?v=1" defer></script>
+  <script src="web/app.js?v=9" defer></script>
 </head>
 <body>
   <div class="workspace">
@@ -195,6 +196,31 @@
             <p id="expense-empty">선택한 월에 기록된 지출이 없습니다.</p>
             <ul id="expense-list" class="today-list"></ul>
           </section>
+        </div>
+      </section>
+
+      <section aria-labelledby="discussion-title" class="settings" id="discussion" hidden>
+        <div class="today-heading">
+          <h2 id="discussion-title">토론 기록</h2>
+          <button type="button" id="discussion-refresh" class="secondary-button" hidden>기록 새로고침</button>
+        </div>
+        <p id="discussion-status" role="status">iCloud에 로그인하면 토론 기록을 저장할 수 있습니다.</p>
+        <div id="discussion-content" hidden>
+          <form id="discussion-form" class="project-form">
+            <label for="discussion-topic">토론 주제</label>
+            <input id="discussion-topic" name="topic" maxlength="120" required>
+            <label for="discussion-argument">주요 논거(선택)</label>
+            <textarea id="discussion-argument" name="argument" rows="2" maxlength="1000"></textarea>
+            <label for="discussion-counterargument">반론(선택)</label>
+            <textarea id="discussion-counterargument" name="counterargument" rows="2" maxlength="1000"></textarea>
+            <label for="discussion-question">이어갈 질문</label>
+            <textarea id="discussion-question" name="question" rows="2" maxlength="500" required></textarea>
+            <div class="form-footer">
+              <button type="submit" disabled>토론 기록 저장</button>
+              <button type="button" id="discussion-cancel" class="secondary-button" hidden>편집 취소</button>
+            </div>
+          </form>
+          <ul id="discussion-list" class="discussion-list" aria-label="저장한 토론 기록"></ul>
         </div>
       </section>
 

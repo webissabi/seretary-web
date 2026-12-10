@@ -308,6 +308,17 @@ form button[type="submit"]:disabled { opacity: .55; cursor: default; }
 #project-tasks li { flex-wrap: wrap; }
 .task-title-block { min-width: 0; }
 .task-origin { display: inline-block; margin-inline-start: 32px; font-weight: 400; }
+#discussion-title { margin: 0; }
+#discussion .today-heading { flex-wrap: wrap; }
+#discussion-status { color: var(--muted); font-size: .9rem; }
+.discussion-list { list-style: none; padding: 0; margin: 24px 0 0; }
+.discussion-list:empty { margin: 0; }
+.discussion-list li { border-top: 1px solid var(--border); padding: 16px 0; overflow-wrap: anywhere; }
+.discussion-list h3 { font-size: 1rem; margin: 0; }
+.discussion-list dl { margin: 12px 0 0; }
+.discussion-list dt { color: var(--muted); font-size: .85rem; font-weight: 650; }
+.discussion-list dd { margin: 3px 0 10px; white-space: pre-wrap; }
+#discussion .form-footer .secondary-button { background: white; border: 1px solid var(--border); color: var(--accent); }
 
 @media (max-width: 620px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
