@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8fc">
   <title>나의 비서</title>
-  <link rel="stylesheet" href="web/style.css?v=5">
+  <link rel="stylesheet" href="web/style.css?v=6">
   <script src="web/cloudkit.js?v=4" defer></script>
   <script src="web/today.js?v=4" defer></script>
   <script src="web/calendar.js?v=3" defer></script>
-  <script src="web/app.js?v=4" defer></script>
+  <script src="web/health.js?v=1" defer></script>
+  <script src="web/app.js?v=5" defer></script>
 </head>
 <body>
   <div class="workspace">
@@ -99,6 +100,31 @@
             </div>
           </div>
         </section>
+      </section>
+
+      <section aria-labelledby="health-title" class="settings" id="health" hidden>
+        <h2 id="health-title">건강 기록</h2>
+        <div class="health-date">
+          <div>
+            <label for="health-date">기록 날짜</label>
+            <input type="date" id="health-date" required disabled>
+          </div>
+          <button type="button" id="health-refresh" class="secondary-button" hidden>기록 새로고침</button>
+        </div>
+        <form id="health-form" hidden>
+          <label for="health-symptoms">증상</label>
+          <textarea id="health-symptoms" name="symptoms" rows="2" maxlength="1000"></textarea>
+          <label for="health-medication">복약 여부</label>
+          <select id="health-medication" name="medication">
+            <option value="unrecorded">미기록</option>
+            <option value="taken">복약함</option>
+            <option value="notTaken">복약하지 않음</option>
+          </select>
+          <label for="health-observations">관찰 항목</label>
+          <textarea id="health-observations" name="observations" rows="2" maxlength="1000"></textarea>
+          <div class="form-footer"><button type="submit">건강 기록 저장</button></div>
+        </form>
+        <p id="health-status" role="status">iCloud에 로그인하면 건강 기록을 저장할 수 있습니다.</p>
       </section>
 
       <section aria-labelledby="settings-title" class="settings">
