@@ -281,6 +281,22 @@ textarea { resize: vertical; min-height: 88px; }
 #supplement-checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
 #supplement-checklist label { display: flex; align-items: center; gap: 8px; min-height: 40px; margin: 0; overflow-wrap: anywhere; }
 #supplement-checklist input { width: auto; margin: 0; accent-color: var(--accent); }
+#budget-status, #expense-empty { color: var(--muted); font-size: .9rem; }
+.budget-summary, .budget-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 10px; }
+.budget-summary > div { padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
+.budget-summary dt, .budget-expense-meta { color: var(--muted); font-size: .85rem; }
+.budget-summary dd { margin: 4px 0 0; font-weight: 750; overflow-wrap: anywhere; }
+.budget-breakdown { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: .88rem; }
+.budget-breakdown caption { text-align: start; font-weight: 750; margin-bottom: 8px; }
+.budget-breakdown :is(th, td) { text-align: end; padding: 7px 4px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.budget-breakdown th:first-child { text-align: start; }
+.budget-over { color: #9d3046; }
+.budget-section { margin-top: 20px; }
+.budget-section summary { cursor: pointer; font-weight: 650; }
+.budget-section h3 { margin: 0 0 12px; font-size: 1rem; }
+#budget-limits { margin-top: 12px; }
+.budget-fields input { margin: 0; }
+.budget-expense-meta { display: block; margin-top: 3px; }
 
 @media (max-width: 620px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }

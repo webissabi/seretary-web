@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8fc">
   <title>나의 비서</title>
-  <link rel="stylesheet" href="web/style.css?v=7">
+  <link rel="stylesheet" href="web/style.css?v=8">
   <script src="web/cloudkit.js?v=4" defer></script>
   <script src="web/today.js?v=4" defer></script>
   <script src="web/calendar.js?v=3" defer></script>
   <script src="web/health.js?v=3" defer></script>
-  <script src="web/app.js?v=5" defer></script>
+  <script src="web/budget.js?v=1" defer></script>
+  <script src="web/app.js?v=6" defer></script>
 </head>
 <body>
   <div class="workspace">
@@ -146,6 +147,53 @@
           <div class="form-footer"><button type="submit">건강 기록 저장</button></div>
         </form>
         <p id="health-status" role="status">iCloud에 로그인하면 건강 기록을 저장할 수 있습니다.</p>
+      </section>
+
+      <section aria-labelledby="budget-title" class="settings" id="budget" hidden>
+        <h2 id="budget-title">예산·지출</h2>
+        <div class="health-date">
+          <div>
+            <label for="budget-month">기록 월</label>
+            <input type="month" id="budget-month" placeholder="YYYY-MM" pattern="[0-9]{4}-(0[1-9]|1[0-2])" required disabled>
+          </div>
+          <button type="button" id="budget-refresh" class="secondary-button" hidden>기록 새로고침</button>
+        </div>
+        <p id="budget-status" role="status">iCloud에 로그인하면 예산과 지출을 기록할 수 있습니다.</p>
+        <div id="budget-content" hidden>
+          <dl class="budget-summary">
+            <div><dt>월 예산</dt><dd id="budget-total"></dd></div>
+            <div><dt>사용액</dt><dd id="budget-spent"></dd></div>
+            <div><dt>남은 금액</dt><dd id="budget-remaining"></dd></div>
+          </dl>
+          <table class="budget-breakdown">
+            <caption>분류별 예산</caption>
+            <thead><tr><th scope="col">분류</th><th scope="col">예산</th><th scope="col">사용액</th><th scope="col">남은 금액</th></tr></thead>
+            <tbody id="budget-breakdown"></tbody>
+          </table>
+          <details class="budget-section">
+            <summary>예산 설정</summary>
+            <form id="budget-limits">
+              <label for="budget-limit-total">월 전체 예산(원)</label>
+              <input id="budget-limit-total" type="number" inputmode="numeric" min="0" max="999999999999" step="1">
+              <div class="budget-fields" id="budget-category-limits"></div>
+              <div class="form-footer"><button type="submit">예산 저장</button></div>
+            </form>
+          </details>
+          <section class="budget-section" aria-labelledby="expense-title">
+            <h3 id="expense-title">지출 기록</h3>
+            <form id="expense-form">
+              <div class="budget-fields">
+                <div><label for="expense-date">날짜</label><input id="expense-date" type="date" required></div>
+                <div><label for="expense-category">분류</label><select id="expense-category" required></select></div>
+                <div><label for="expense-amount">금액(원)</label><input id="expense-amount" type="number" inputmode="numeric" min="1" max="999999999999" step="1" required></div>
+                <div><label for="expense-note">메모(선택)</label><input id="expense-note" maxlength="120"></div>
+              </div>
+              <div class="form-footer"><button type="submit">지출 추가</button></div>
+            </form>
+            <p id="expense-empty">선택한 월에 기록된 지출이 없습니다.</p>
+            <ul id="expense-list" class="today-list"></ul>
+          </section>
+        </div>
       </section>
 
       <section aria-labelledby="settings-title" class="settings">
