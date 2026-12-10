@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8fc">
   <title>나의 비서</title>
-  <link rel="stylesheet" href="web/style.css?v=4">
+  <link rel="stylesheet" href="web/style.css?v=5">
   <script src="web/cloudkit.js?v=4" defer></script>
   <script src="web/today.js?v=4" defer></script>
+  <script src="web/calendar.js?v=1" defer></script>
   <script src="web/app.js?v=4" defer></script>
 </head>
 <body>
@@ -80,6 +81,23 @@
             </div>
           </fieldset>
           <p id="routine-status" role="status"></p>
+        </section>
+        <section id="calendar" class="calendar" aria-labelledby="calendar-title">
+          <div class="today-heading">
+            <h3 id="calendar-title">오늘·내일 일정</h3>
+            <button type="button" id="calendar-connect" class="secondary-button" disabled>Google 캘린더 연결</button>
+          </div>
+          <p id="calendar-status" role="status">Google 캘린더 연결을 준비하는 중입니다.</p>
+          <div id="calendar-agenda" class="calendar-days" hidden>
+            <div>
+              <h4>오늘</h4>
+              <ul id="calendar-today"></ul>
+            </div>
+            <div>
+              <h4>내일</h4>
+              <ul id="calendar-tomorrow"></ul>
+            </div>
+          </div>
         </section>
       </section>
 
