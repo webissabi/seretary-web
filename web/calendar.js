@@ -1,4 +1,4 @@
-const googleCalendarClientId = "";
+const googleCalendarClientId = "363926310930-u2ohdlvj7c6f2avp0e5mpavh2uq9soas.apps.googleusercontent.com";
 const googleCalendarScope = "https://www.googleapis.com/auth/calendar.events.owned.readonly";
 const calendarButton = document.querySelector("#calendar-connect");
 const calendarStatus = document.querySelector("#calendar-status");
