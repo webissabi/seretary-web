@@ -3,19 +3,72 @@ const healthDate = document.querySelector("#health-date");
 const healthRefresh = document.querySelector("#health-refresh");
 const healthForm = document.querySelector("#health-form");
 const healthStatus = document.querySelector("#health-status");
-const healthFields = {
-  cycle: healthForm.elements.namedItem("cycle"),
-  supplementStatus: healthForm.elements.namedItem("supplementStatus"),
-  supplements: healthForm.elements.namedItem("supplements"),
-};
+const healthCycle = healthForm.elements.namedItem("cycle");
 const healthSave = healthForm.querySelector("button");
 const cycleValues = ["unrecorded", "start", "ongoing", "end", "none"];
-const supplementValues = ["unrecorded", "taken", "notTaken"];
-const emptyHealthEntry = { cycle: "unrecorded", supplementStatus: "unrecorded", supplements: "" };
+const supplementTimes = { morning: "아침", lunch: "점심", evening: "저녁" };
+const supplementPlanName = "health-supplement-plan";
+const supplementPlan = document.querySelector("#supplement-plan");
+const supplementList = document.querySelector("#supplement-list");
+const supplementForm = document.querySelector("#supplement-form");
+const supplementName = supplementForm.elements.namedItem("name");
+const supplementTimeInputs = [...supplementForm.elements.namedItem("times")];
+const supplementChecklist = document.querySelector("#supplement-checklist");
+const supplementEmpty = document.querySelector("#supplement-empty");
+const supplementPlanStatus = document.querySelector("#supplement-plan-status");
+const emptyHealthEntry = { cycle: "unrecorded", supplementDoses: [] };
 let healthSession;
 
-function showHealthEntry(entry) {
-  for (const [name, field] of Object.entries(healthFields)) field.value = entry[name];
+function renderSupplements() {
+  const session = healthSession;
+  const plan = session?.plan ?? [];
+  const doses = session?.doses ?? [];
+  supplementList.replaceChildren();
+  supplementChecklist.replaceChildren();
+
+  for (const item of plan) {
+    const row = document.createElement("li");
+    const title = document.createElement("span");
+    title.textContent = item.name + " · " + item.times.map((time) => supplementTimes[time]).join("·");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary-button";
+    remove.textContent = "목록에서 빼기";
+    remove.setAttribute("aria-label", item.name + " 목록에서 빼기");
+    remove.addEventListener("click", () => saveSupplementPlan(plan.filter(({ id }) => id !== item.id)));
+    row.append(title, remove);
+    supplementList.append(row);
+  }
+
+  supplementEmpty.hidden = plan.length > 0 || doses.length > 0;
+  if (!supplementEmpty.hidden) return;
+  for (const [time, timeLabel] of Object.entries(supplementTimes)) {
+    const items = new Map(plan.filter((item) => item.times.includes(time)).map((item) => [item.id, item]));
+    for (const dose of doses.filter((dose) => dose.time === time)) {
+      if (!items.has(dose.id)) items.set(dose.id, dose);
+    }
+    if (!items.size) continue;
+
+    const group = document.createElement("fieldset");
+    const legend = document.createElement("legend");
+    legend.textContent = timeLabel;
+    group.append(legend);
+    for (const { id, name } of items.values()) {
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = doses.some((dose) => dose.id === id && dose.time === time);
+      checkbox.addEventListener("change", () => {
+        if (session !== healthSession || !session.loaded || session.saving) return;
+        session.doses = session.doses.filter((dose) => dose.id !== id || dose.time !== time);
+        if (checkbox.checked) session.doses.push({ id, name, time });
+        healthStatus.textContent = "변경 내용을 저장하려면 건강 기록 저장을 눌러 주세요.";
+      });
+      label.append(checkbox, document.createTextNode(name));
+      group.append(label);
+    }
+    supplementChecklist.append(group);
+  }
 }
 
 function updateHealthControls() {
@@ -24,8 +77,12 @@ function updateHealthControls() {
   healthRefresh.hidden = !session;
   healthRefresh.disabled = !session || session.loading || session.saving;
   healthForm.hidden = !session?.loaded;
-  for (const field of Object.values(healthFields)) field.disabled = session?.saving ?? false;
-  healthSave.disabled = !session?.loaded || session.saving;
+  supplementPlan.hidden = !session?.loaded;
+  const disabled = !session?.loaded || session.saving;
+  healthCycle.disabled = healthSave.disabled = disabled;
+  for (const control of health.querySelectorAll("#supplement-plan input, #supplement-plan button, #supplement-checklist input")) {
+    control.disabled = disabled;
+  }
 }
 
 function setHealthVisible(visible) {
@@ -37,8 +94,12 @@ function setHealthVisible(visible) {
 
 function setHealthDatabase(database) {
   healthSession = database ? { database, loading: false, loaded: false, saving: false } : null;
-  showHealthEntry(emptyHealthEntry);
+  healthCycle.value = emptyHealthEntry.cycle;
+  supplementForm.reset();
+  supplementPlan.open = false;
+  supplementPlanStatus.textContent = "";
   healthStatus.textContent = database ? "" : "iCloud에 로그인하면 건강 기록을 저장할 수 있습니다.";
+  renderSupplements();
   updateHealthControls();
   if (database && !health.hidden) loadHealth();
 }
@@ -50,20 +111,34 @@ function readHealthEntry(record) {
     throw new Error("Invalid health entry");
   }
   const entry = { ...emptyHealthEntry, ...stored };
-  if (!cycleValues.includes(entry.cycle) || !supplementValues.includes(entry.supplementStatus)
-    || typeof entry.supplements !== "string") {
+  if (!cycleValues.includes(entry.cycle) || !Array.isArray(entry.supplementDoses)
+    || entry.supplementDoses.some((dose) => !isSupplement(dose) || !Object.hasOwn(supplementTimes, dose.time))) {
     throw new Error("Invalid health entry");
   }
   return entry;
 }
 
-function showHealthError(operation, error) {
+function isSupplement(item) {
+  return typeof item?.id === "string" && typeof item?.name === "string";
+}
+
+function readSupplementPlan(record) {
+  if (!record) return [];
+  const plan = JSON.parse(record.fields.entry.value);
+  if (!Array.isArray(plan) || plan.some((item) => !isSupplement(item)
+    || !Array.isArray(item.times) || item.times.some((time) => !Object.hasOwn(supplementTimes, time)))) {
+    throw new Error("Invalid supplement plan");
+  }
+  return plan;
+}
+
+function showHealthError(operation, error, status = healthStatus, label = "건강 기록") {
   const code = error?.ckErrorCode;
   if (["CONFLICT", "EXISTS"].includes(code)) {
-    healthStatus.textContent = "다른 기기에서 기록을 변경했습니다. 내용을 확인한 후 기록을 새로고침해 주세요.";
+    status.textContent = "다른 기기에서 변경했습니다. 기록을 새로고침한 뒤 다시 시도해 주세요.";
   } else {
     const detail = typeof code === "string" && /^[A-Z_]{1,40}$/.test(code) ? " (" + code + ")" : "";
-    healthStatus.textContent = "건강 기록 " + operation + "에 실패했습니다" + detail + ".";
+    status.textContent = label + " " + operation + "에 실패했습니다" + detail + ".";
   }
 }
 
@@ -88,11 +163,17 @@ async function loadHealth() {
   healthStatus.textContent = "iCloud에서 건강 기록을 불러오는 중입니다.";
 
   try {
-    const record = await fetchCloudRecord(session.database, "health-" + date);
+    const [record, planRecord] = await Promise.all([
+      fetchCloudRecord(session.database, "health-" + date),
+      fetchCloudRecord(session.database, supplementPlanName),
+    ]);
     if (session !== healthSession || session.request !== request) return;
     const entry = readHealthEntry(record);
-    Object.assign(session, { date, record, entry, loaded: true });
-    showHealthEntry(entry);
+    const plan = readSupplementPlan(planRecord);
+    Object.assign(session, { date, record, entry, planRecord, plan, doses: entry.supplementDoses, loaded: true });
+    healthCycle.value = entry.cycle;
+    supplementPlanStatus.textContent = "";
+    renderSupplements();
     healthStatus.textContent = record ? "건강 기록을 불러왔습니다." : "선택한 날짜에 저장된 기록이 없습니다.";
   } catch (error) {
     if (session === healthSession && session.request === request) showHealthError("불러오기", error);
@@ -104,17 +185,40 @@ async function loadHealth() {
   }
 }
 
-function readHealthForm() {
-  return {
-    cycle: healthFields.cycle.value,
-    supplementStatus: healthFields.supplementStatus.value,
-    supplements: healthFields.supplements.value.trim(),
-  };
+async function saveSupplementPlan(plan) {
+  const session = healthSession;
+  if (!session?.loaded || session.saving) return false;
+  session.saving = true;
+  updateHealthControls();
+  supplementPlanStatus.textContent = "영양제 목록을 저장하는 중입니다.";
+  try {
+    const planRecord = await saveCloudRecord(session.database, {
+      recordType: "HealthRecord",
+      recordName: supplementPlanName,
+      fields: { entry: { value: JSON.stringify(plan), type: "STRING" } },
+    }, session.planRecord);
+    if (session !== healthSession) return false;
+    Object.assign(session, { plan, planRecord });
+    renderSupplements();
+    supplementPlanStatus.textContent = "영양제 목록을 저장했습니다.";
+    return true;
+  } catch (error) {
+    if (session === healthSession) showHealthError("저장", error, supplementPlanStatus, "영양제 목록");
+    return false;
+  } finally {
+    if (session === healthSession) {
+      session.saving = false;
+      updateHealthControls();
+    }
+  }
 }
 
 function reloadHealth() {
   const session = healthSession;
-  if (session?.loaded && Object.entries(readHealthForm()).some(([key, value]) => value !== session.entry[key])) {
+  const dirty = session?.loaded && (healthCycle.value !== session.entry.cycle
+    || session.doses.length !== session.entry.supplementDoses.length
+    || session.doses.some((dose) => !session.entry.supplementDoses.some(({ id, time }) => dose.id === id && dose.time === time)));
+  if (dirty) {
     if (!confirm("저장하지 않은 편집 내용을 지우고 기록을 불러올까요?")) {
       healthDate.value = session.date;
       return;
@@ -125,16 +229,32 @@ function reloadHealth() {
 
 healthDate.addEventListener("change", reloadHealth);
 healthRefresh.addEventListener("click", reloadHealth);
+supplementForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const session = healthSession;
+  if (!session?.loaded || session.saving) return;
+  const name = supplementName.value.trim();
+  const times = supplementTimeInputs.filter((input) => input.checked).map((input) => input.value);
+  if (!name || !times.length) {
+    supplementPlanStatus.textContent = "영양제 이름을 입력하고 복용 시간대를 하나 이상 선택해 주세요.";
+    return;
+  }
+  const existing = session.plan.find((item) => item.name.toLowerCase() === name.toLowerCase());
+  const item = { id: existing?.id ?? crypto.randomUUID(), name, times };
+  const plan = existing ? session.plan.map((saved) => saved.id === item.id ? item : saved) : [...session.plan, item];
+  if (await saveSupplementPlan(plan)) supplementForm.reset();
+});
+
 healthForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const session = healthSession;
   if (!session?.loaded || session.saving) return;
-  const fields = readHealthForm();
-  if (!session.record && Object.entries(fields).every(([key, value]) => value === emptyHealthEntry[key])) {
+  const cycle = healthCycle.value;
+  if (!session.record && cycle === "unrecorded" && !session.doses.length) {
     healthStatus.textContent = "생리 주기 또는 영양제 복용을 기록해 주세요.";
     return;
   }
-  const entry = { ...session.entry, ...fields };
+  const entry = { ...session.entry, cycle, supplementDoses: session.doses };
   session.saving = true;
   updateHealthControls();
   healthStatus.textContent = "iCloud에 건강 기록을 저장하는 중입니다.";
@@ -146,7 +266,6 @@ healthForm.addEventListener("submit", async (event) => {
     }, session.record);
     if (session !== healthSession) return;
     Object.assign(session, { record, entry });
-    showHealthEntry(entry);
     healthStatus.textContent = "건강 기록을 저장했습니다.";
   } catch (error) {
     if (session === healthSession) showHealthError("저장", error);

@@ -267,9 +267,20 @@ textarea { resize: vertical; min-height: 88px; }
 .health-date { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
 .health-date input { margin: 0; min-height: 44px; }
 #health-form { margin-top: 18px; }
-#health-form label:not(:first-child) { margin-top: 14px; }
 #health-status { margin: 14px 0 0; color: var(--muted); font-size: .9rem; }
 #health-status:empty { margin: 0; }
+#supplement-plan, #supplement-doses { margin-top: 20px; }
+#supplement-plan summary { cursor: pointer; font-weight: 650; }
+#supplement-form { margin-top: 16px; }
+#supplement-form fieldset, #supplement-checklist fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+#supplement-form legend, #supplement-checklist legend { padding: 0; font-weight: 650; }
+#supplement-doses h3 { font-size: 1rem; margin: 0 0 12px; }
+#supplement-empty { color: var(--muted); font-size: .9rem; }
+#supplement-plan-status { margin: 10px 0 0; color: var(--muted); font-size: .9rem; }
+#supplement-plan-status:empty { margin: 0; }
+#supplement-checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+#supplement-checklist label { display: flex; align-items: center; gap: 8px; min-height: 40px; margin: 0; overflow-wrap: anywhere; }
+#supplement-checklist input { width: auto; margin: 0; accent-color: var(--accent); }
 
 @media (max-width: 620px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }

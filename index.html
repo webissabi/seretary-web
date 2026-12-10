@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf8fc">
   <title>나의 비서</title>
-  <link rel="stylesheet" href="web/style.css?v=6">
+  <link rel="stylesheet" href="web/style.css?v=7">
   <script src="web/cloudkit.js?v=4" defer></script>
   <script src="web/today.js?v=4" defer></script>
   <script src="web/calendar.js?v=3" defer></script>
-  <script src="web/health.js?v=2" defer></script>
+  <script src="web/health.js?v=3" defer></script>
   <script src="web/app.js?v=5" defer></script>
 </head>
 <body>
@@ -111,6 +111,24 @@
           </div>
           <button type="button" id="health-refresh" class="secondary-button" hidden>기록 새로고침</button>
         </div>
+        <details id="supplement-plan" hidden>
+          <summary>복용 중인 영양제 관리</summary>
+          <ul id="supplement-list" class="today-list"></ul>
+          <form id="supplement-form">
+            <label for="supplement-name">영양제 이름</label>
+            <input id="supplement-name" name="name" maxlength="80" required>
+            <fieldset>
+              <legend>복용 시간대</legend>
+              <div class="routine-options">
+                <label><input type="checkbox" name="times" value="morning">아침</label>
+                <label><input type="checkbox" name="times" value="lunch">점심</label>
+                <label><input type="checkbox" name="times" value="evening">저녁</label>
+              </div>
+            </fieldset>
+            <div class="form-footer"><button type="submit">목록에 저장</button></div>
+          </form>
+          <p id="supplement-plan-status" role="status"></p>
+        </details>
         <form id="health-form" hidden>
           <label for="health-cycle">생리 주기</label>
           <select id="health-cycle" name="cycle">
@@ -120,14 +138,11 @@
             <option value="end">마지막 날</option>
             <option value="none">생리 없음</option>
           </select>
-          <label for="health-supplement-status">영양제 복용 여부</label>
-          <select id="health-supplement-status" name="supplementStatus">
-            <option value="unrecorded">미기록</option>
-            <option value="taken">복용함</option>
-            <option value="notTaken">복용하지 않음</option>
-          </select>
-          <label for="health-supplements">영양제 이름·복용 메모</label>
-          <textarea id="health-supplements" name="supplements" rows="2" maxlength="1000"></textarea>
+          <section id="supplement-doses" aria-labelledby="supplement-doses-title">
+            <h3 id="supplement-doses-title">영양제 복용 체크</h3>
+            <p id="supplement-empty">복용 중인 영양제를 먼저 등록해 주세요.</p>
+            <div id="supplement-checklist"></div>
+          </section>
           <div class="form-footer"><button type="submit">건강 기록 저장</button></div>
         </form>
         <p id="health-status" role="status">iCloud에 로그인하면 건강 기록을 저장할 수 있습니다.</p>
